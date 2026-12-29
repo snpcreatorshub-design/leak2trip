@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leak2Trip — Turn Monthly Leaks Into Real Trips</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #ff4d4d;
+      --primary-hover: #e63946;
+      --primary-soft: #fff1f2;
+      --teal: #0ea5a4;
+      --teal-soft: #f0fdfa;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(255, 77, 77, 0.08), transparent 36%),
+        radial-gradient(circle at 92% 4%, rgba(14, 165, 164, 0.09), transparent 34%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Full-width Sticky Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+    .brand-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #ff8a00);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 16px;
+    }
+    .nav-steps {
+      display: flex;
+      gap: 8px;
+      background: var(--surface-soft);
+      padding: 5px;
+      border-radius: 999px;
+    }
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-kpi {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .kpi-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Full-width Main Container */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+    }
+
+    /* Hero Banner */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.4fr 0.6fr;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: var(--shadow-sm);
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 3.6vw, 42px);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 10px;
+    }
+    .hero h1 span {
+      color: var(--primary);
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 640px;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .mini-stat {
+      background: var(--surface-soft);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .mini-stat .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .mini-stat .val {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .mini-stat.accent {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff;
+    }
+    .mini-stat.accent .label { color: #cbd5e1; }
+    .mini-stat.accent .val { color: #5eead4; }
+
+    /* Views */
+    .view { display: none; animation: fadeIn 0.25s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Two-column Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .panel-head h2 {
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+    .panel-head p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Filter Chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .chip:hover { border-color: var(--primary); }
+    .chip.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    /* Expense Cards Grid */
+    .expense-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+    }
+    .exp-card {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.18s ease;
+      position: relative;
+    }
+    .exp-card:hover {
+      transform: translateY(-2px);
+      border-color: #cbd5e1;
+      box-shadow: var(--shadow-sm);
+    }
+    .exp-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .exp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .exp-cat {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      background: var(--surface-soft);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .exp-card.selected .exp-cat {
+      background: rgba(255, 77, 77, 0.14);
+      color: var(--primary);
+    }
+    .exp-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid #cbd5e1;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: transparent;
+      flex-shrink: 0;
+    }
+    .exp-card.selected .exp-check {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .exp-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .exp-note {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .exp-price {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .exp-price span {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* Trip Cards Grid */
+    .trip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .trip-card {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .trip-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--teal);
+      box-shadow: var(--shadow-sm);
+    }
+    .trip-card.selected {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+    }
+    .trip-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .trip-type {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--teal);
+      background: rgba(14, 165, 164, 0.12);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .trip-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .trip-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .trip-cost {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .trip-card.selected .trip-check {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+
+    /* Sticky Sidebar Summary */
+    .sidebar {
+      position: sticky;
+      top: 86px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+    }
+    .sidebar h3 {
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+    .sidebar .sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .summary-box {
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 4px 0;
+    }
+    .summary-row.big {
+      font-size: 18px;
+      font-weight: 800;
+      border-top: 1px dashed #cbd5e1;
+      margin-top: 6px;
+      padding-top: 10px;
+      color: var(--primary);
+    }
+    .selected-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 16px;
+    }
+    .mini-tag {
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--teal-soft);
+      color: var(--teal);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: linear-gradient(135deg, var(--primary), #ff7a00);
+      color: #fff;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(255, 77, 77, 0.25);
+    }
+    .btn-outline {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    /* Results Page */
+    .result-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #115e59 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 32px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .result-hero h2 { font-size: clamp(24px, 3vw, 34px); line-height: 1.2; margin-bottom: 8px; }
+    .result-hero p { color: #cbd5e1; font-size: 14px; }
+    .result-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .r-card {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .r-card .k { font-size: 11px; color: #cbd5e1; text-transform: uppercase; }
+    .r-card .v { font-size: 22px; font-weight: 800; color: #fff; margin-top: 2px; }
+
+    .plan-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .trip-match {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      background: var(--surface);
+    }
+    .trip-match-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .status-funded { background: var(--teal-soft); color: var(--teal); }
+    .status-partial { background: var(--amber-soft); color: #b45309; }
+    .progress-bar {
+      height: 8px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), #2dd4bf);
+      border-radius: 999px;
+    }
+    .swap-row {
+      border-left: 4px solid var(--primary);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .swap-row strong { font-size: 14px; }
+    .swap-row p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    @media (max-width: 980px) {
+      .hero, .workspace, .result-hero, .plan-grid {
+        grid-template-columns: 1fr;
+      }
+      .sidebar { position: static; }
+      .result-cards { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .nav-inner { padding: 12px 14px; }
+      .container { padding: 20px 14px 60px; }
+      .hero { padding: 20px; }
+      .result-cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-dot">✈</div>
+        <div>Leak2Trip</div>
+      </div>
+      <nav class="nav-steps" aria-label="Steps">
+        <button class="nav-tab active" data-step="step1">1. Monthly Leaks</button>
+        <button class="nav-tab" data-step="step2">2. Pick Trips (30)</button>
+        <button class="nav-tab" data-step="step3">3. Trip Reality Check</button>
+      </nav>
+      <div class="nav-kpi">
+        <div class="kpi-pill" id="navYearly">₹0 / year</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="hero-tag">Gen Z • Reality Check</div>
+        <h1>Stop leaking money on random subs. <span>Fund real trips.</span></h1>
+        <p>Select your actual monthly subscriptions and daily spending leaks, pick up to 4 places you actually want to visit, and see how many days you can travel just by redirecting those expenses.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="mini-stat">
+          <div class="label">Monthly Leak</div>
+          <div class="val" id="heroMonthly">₹0</div>
+        </div>
+        <div class="mini-stat accent">
+          <div class="label">12-Month Trip Fund</div>
+          <div class="val" id="heroYearly">₹0</div>
+        </div>
+        <div class="mini-stat">
+          <div class="label">Leaks Ticked</div>
+          <div class="val" id="heroLeaksCount">0</div>
+        </div>
+        <div class="mini-stat">
+          <div class="label">Trips Picked</div>
+          <div class="val" id="heroTripsCount">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 1: EXPENSES -->
+    <section class="view active" id="step1">
+      <div class="workspace">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Step 1: Tick your monthly expenses &amp; subscriptions</h2>
+              <p>Common Indian OTT, music, food, and Gen Z lifestyle prices (standard/mobile monthly plans as of late 2026; actual promos vary).</p>
+            </div>
+            <button class="chip" id="clearExpensesBtn" type="button">Clear All</button>
+          </div>
+          <div class="chips" id="expenseFilters">
+            <button class="chip active" data-cat="All">All (30)</button>
+            <button class="chip" data-cat="OTT & Music">OTT &amp; Music</button>
+            <button class="chip" data-cat="Food & Cafe">Food &amp; Cafe</button>
+            <button class="chip" data-cat="Transit">Transit</button>
+            <button class="chip" data-cat="Lifestyle">Lifestyle</button>
+          </div>
+          <div class="expense-grid" id="expenseGrid"></div>
+        </div>
+
+        <aside class="sidebar">
+          <h3>Your Leak Summary</h3>
+          <p class="sub">Every ₹200/mo you cancel is ₹2,400/year toward a real trip.</p>
+          <div class="summary-box">
+            <div class="summary-row"><span>Selected items</span><strong id="s1Count">0</strong></div>
+            <div class="summary-row"><span>Monthly spend</span><strong id="s1Monthly">₹0</strong></div>
+            <div class="summary-row big"><span>Yearly total</span><span id="s1Yearly">₹0</span></div>
+          </div>
+          <div class="summary-box" style="background: var(--teal-soft); border: 1px solid rgba(14,165,164,0.2);">
+            <div style="font-size: 12px; color: var(--teal); font-weight: 700;">Quick Example</div>
+            <div style="font-size: 12px; color: #0f766e; margin-top: 2px;" id="quickTip">
+              Tick a few expenses to see what budget trip they can fund!
+            </div>
+          </div>
+          <button class="btn-primary" id="goStep2" type="button">Next: Pick Trips →</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- STEP 2: TRIPS -->
+    <section class="view" id="step2">
+      <div class="workspace">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Step 2: Where do you want to travel?</h2>
+              <p>Pick 1 to 4 destinations (mountains, temples, beaches, or Northeast). Estimated budget covers train/bus + hostel/budget stay + food.</p>
+            </div>
+            <button class="chip" id="clearTripsBtn" type="button">Reset Trips</button>
+          </div>
+          <div class="chips" id="tripFilters">
+            <button class="chip active" data-tcat="All">All (30)</button>
+            <button class="chip" data-tcat="Mountains">Mountains</button>
+            <button class="chip" data-tcat="Spiritual">Spiritual &amp; Temples</button>
+            <button class="chip" data-tcat="Beaches & Chill">Beaches &amp; Chill</button>
+            <button class="chip" data-tcat="Culture & Offbeat">Culture &amp; Offbeat</button>
+          </div>
+          <div class="trip-grid" id="tripGrid"></div>
+        </div>
+
+        <aside class="sidebar">
+          <h3>Your Travel Wishlist</h3>
+          <p class="sub">Select 3–4 places you really want to visit.</p>
+          <div class="selected-tags" id="selectedTripTags"></div>
+          <div class="summary-box">
+            <div class="summary-row"><span>Your Yearly Leak Fund</span><strong id="s2Fund">₹0</strong></div>
+            <div class="summary-row"><span>Selected Trips Cost</span><strong id="s2TripCost">₹0</strong></div>
+            <div class="summary-row big"><span>Balance / Gap</span><span id="s2Gap">₹0</span></div>
+          </div>
+          <button class="btn-primary" id="goStep3" type="button">See My Trip Game Plan →</button>
+          <button class="btn-outline" id="backStep1" type="button">← Back to Expenses</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- STEP 3: RESULTS -->
+    <section class="view" id="step3">
+      <div class="result-hero">
+        <div>
+          <h2 id="resHeadline">You can fund real trips!</h2>
+          <p id="resSub">Here is exactly how your monthly leaks convert into travel days and budget trips.</p>
+        </div>
+        <div class="result-cards">
+          <div class="r-card">
+            <div class="k">Annual Leak Fund</div>
+            <div class="v" id="resFund">₹0</div>
+          </div>
+          <div class="r-card">
+            <div class="k">Wishlist Total</div>
+            <div class="v" id="resTarget">₹0</div>
+          </div>
+          <div class="r-card">
+            <div class="k">Trips Covered</div>
+            <div class="v" id="resCovered">0 / 0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="plan-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Your Selected Trips Breakdown</h2>
+              <p>Approximate budget trips funded sequentially using your 12-month leak savings.</p>
+            </div>
+          </div>
+          <div id="tripMatches"></div>
+          <div style="margin-top: 16px; background: var(--amber-soft); border: 1px solid #fde68a; border-radius: 14px; padding: 14px;">
+            <strong style="font-size: 13px; color: #92400e;">Bonus: Even ₹2,400 – ₹3,000 saves a weekend!</strong>
+            <p style="font-size: 12px; color: #78350f; margin-top: 4px;">
+              For example, cutting just one ₹199–₹200/month sub gives ~₹2,400/year—enough for a 2-day budget Rishikesh, Mathura-Vrindavan, or Haridwar weekend by train/bus + hostel.
+            </p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>What to swap (without feeling broke)</h2>
+              <p>Simple swaps for your top ticked expenses.</p>
+            </div>
+          </div>
+          <div id="swapSuggestions"></div>
+          <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn-primary" id="copyCaptionBtn" type="button" style="flex:1;">Copy Instagram Story Text</button>
+            <button class="btn-outline" id="restartBtn" type="button" style="margin-top:0; width:auto;">Edit Selections</button>
+          </div>
+          <p id="copyMsg" style="font-size: 12px; color: var(--teal); margin-top: 8px; font-weight: 600;"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // 30 Gen Z monthly expenses & Indian subscriptions (approx standard/mobile plans)
+    const EXPENSES = [
+      { id: 1, name: "Netflix (Basic Plan)", price: 199, cat: "OTT & Music", note: "1 screen HD (Mobile ₹149, Standard ₹499)", swap: "Subscribe only for 1 month when a season drops instead of 12 months straight." },
+      { id: 2, name: "Spotify Individual", price: 119, cat: "OTT & Music", note: "Standard monthly individual plan", swap: "Use a Duo/Family split or free tier with curated playlists." },
+      { id: 3, name: "YouTube Premium", price: 149, cat: "OTT & Music", note: "Individual monthly plan", swap: "Share a Family plan with friends/siblings to cut your cost." },
+      { id: 4, name: "Amazon Prime (Monthly)", price: 299, cat: "OTT & Music", note: "Monthly billing (Annual is ₹1,499/yr)", swap: "Switch to annual billing or pause during non-shopping months." },
+      { id: 5, name: "JioHotstar / OTT Add-on", price: 149, cat: "OTT & Music", note: "Approx monthly / 3-mo split", swap: "Keep active only during major cricket/show seasons." },
+      { id: 6, name: "SonyLIV / Zee5 Pack", price: 199, cat: "OTT & Music", note: "Approx monthly entertainment plan", swap: "Rotate 1 OTT per month instead of paying for 4 at once." },
+      { id: 7, name: "Apple Music / Gaana+", price: 119, cat: "OTT & Music", note: "Standard monthly audio plan", swap: "Pick one music app and cancel the duplicate subscription." },
+      { id: 8, name: "iCloud+ (50GB) / Cloud", price: 75, cat: "OTT & Music", note: "Apple iCloud+ 50GB India tier", swap: "Clean duplicates & WhatsApp backups quarterly." },
+      { id: 9, name: "Google One (100GB)", price: 130, cat: "OTT & Music", note: "Monthly 100GB storage plan", swap: "Offload old 4K videos to a local drive once a quarter." },
+      { id: 10, name: "Zomato / Swiggy Fees", price: 900, cat: "Food & Cafe", note: "Delivery, platform & surge fees", swap: "Cap food delivery to 2x/month; batch order or pick up." },
+      { id: 11, name: "Cold Coffee / Cafe Runs", price: 1200, cat: "Food & Cafe", note: "~4–5 cafe visits per month", swap: "Make cold coffee at home on weekdays; cafe only on Sundays." },
+      { id: 12, name: "Late-Night Blinkit / Zepto", price: 800, cat: "Food & Cafe", note: "Impulse snacks & cravings", swap: "Stock roasted snacks/fruits weekly instead of midnight orders." },
+      { id: 13, name: "Weekend Boba / Desserts", price: 600, cat: "Food & Cafe", note: "2–3 dessert treats/month", swap: "Split 1 dessert with friends instead of solo orders." },
+      { id: 14, name: "College / Office Canteen", price: 1500, cat: "Food & Cafe", note: "Daily chai/snacks/lunch extras", swap: "Pack lunch or snacks 3 days a week." },
+      { id: 15, name: "Energy Drinks / Sodas", price: 450, cat: "Food & Cafe", note: "Monster/Red Bull/soft drinks", swap: "Swap with black coffee, nimbu paani, or plain electrolytes." },
+      { id: 16, name: "Fast Food Combos", price: 950, cat: "Food & Cafe", note: "Burgers/pizza/momos outings", swap: "Set a 1x/month cheat-meal cap." },
+      { id: 17, name: "Auto / Cab Surge Rides", price: 1400, cat: "Transit", note: "Short rides & peak pricing", swap: "Use metro/bus for core routes; combine errands into 1 trip." },
+      { id: 18, name: "Bike Taxi Impulse Trips", price: 700, cat: "Transit", note: "Short <2 km rides", swap: "Walk distances under 1.2 km while listening to a podcast." },
+      { id: 19, name: "Fuel / Extra Weekend Drives", price: 1200, cat: "Transit", note: "Unplanned city cruising", swap: "Carpool or plan fuel-efficient weekend meetups." },
+      { id: 20, name: "Unused Gym Membership", price: 1200, cat: "Lifestyle", note: "Paying without 4x/week streak", swap: "Pause membership; run/bodyweight train until streak sticks." },
+      { id: 21, name: "Fast-Fashion Haul", price: 2000, cat: "Lifestyle", note: "Myntra/Zudio/Ajio impulse buys", swap: "Use a 30-day wishlist rule before buying any outfit." },
+      { id: 22, name: "Gaming Top-Ups / Skins", price: 650, cat: "Lifestyle", note: "BGMI/Valorant/battle pass", swap: "Play free seasonal rewards; set a ₹0 cosmetic rule." },
+      { id: 23, name: "Impulse Amazon Finds", price: 1200, cat: "Lifestyle", note: "Gadgets, cables, room trinkets", swap: "Remove saved cards; buy only on a fixed Friday check-in." },
+      { id: 24, name: "Salon / Grooming Extras", price: 700, cat: "Lifestyle", note: "Add-on facials/spa/styling", swap: "Stick to core haircut + simple 2-step skincare." },
+      { id: 25, name: "FOMO Parties / Outings", price: 1500, cat: "Lifestyle", note: "Unplanned weekend hangs", swap: "Create a fixed monthly 'Fun Pot' and stop when it hits zero." },
+      { id: 26, name: "Movie Ticket Upgrades", price: 600, cat: "Lifestyle", note: "Recliners + overpriced popcorn", swap: "Book morning/Tuesday shows and skip combo upsells." },
+      { id: 27, name: "Phone Cases & Accessories", price: 450, cat: "Lifestyle", note: "Frequent aesthetic swaps", swap: "Buy 1 durable cover for the entire year." },
+      { id: 28, name: "Fantasy Sports / Contests", price: 500, cat: "Lifestyle", note: "Small ₹49–₹99 entries add up", swap: "Redirect the same amount straight into your Travel Pot." },
+      { id: 29, name: "AI / Editing Tool Add-ons", price: 499, cat: "Lifestyle", note: "Pro apps not used weekly", swap: "Audit once a month; cancel any tool unopened in 14 days." },
+      { id: 30, name: "Random Convenience Fees", price: 350, cat: "Lifestyle", note: "Small UPI/booking/packing fees", swap: "Bundle orders and compare total checkout cost first." }
+    ];
+
+    // 30 Budget Indian Destinations — shuffled so Mountains, Spiritual, Kerala/Beaches & Culture are well mixed from the start
+    const TRIPS = [
+      { id: 12, name: "Manali", type: "Mountains", days: "4 Days", cost: 8500, note: "Old Manali, Solang & cafes" },
+      { id: 6, name: "Kedarnath", type: "Spiritual", days: "4 Days", cost: 9500, note: "Budget bus/shared jeep + trek" },
+      { id: 21, name: "Varkala (Kerala)", type: "Beaches & Chill", days: "4 Days", cost: 11000, note: "Cliff views & surf hostels" },
+      { id: 18, name: "Goa (North/South)", type: "Beaches & Chill", days: "4 Days", cost: 10500, note: "Train + hostel + scooty split" },
+      { id: 26, name: "Jaipur", type: "Culture & Offbeat", days: "2 Days", cost: 3800, note: "Forts, cafes & pink streets" },
+      { id: 1, name: "Rishikesh", type: "Spiritual", days: "2 Days", cost: 3000, note: "Ganga Aarti, hostels & cafes" },
+      { id: 11, name: "Kasol & Tosh", type: "Mountains", days: "3 Days", cost: 6500, note: "Parvati Valley hostels & treks" },
+      { id: 25, name: "Shillong & Cherrapunji", type: "Culture & Offbeat", days: "5 Days", cost: 14500, note: "Waterfalls & living root bridges" },
+      { id: 23, name: "Munnar (Kerala)", type: "Mountains", days: "3 Days", cost: 8500, note: "Tea gardens & misty hills" },
+      { id: 4, name: "Varanasi (Banaras)", type: "Spiritual", days: "3 Days", cost: 5500, note: "Ghats, boat ride & kachori" },
+      { id: 27, name: "Udaipur", type: "Culture & Offbeat", days: "3 Days", cost: 5800, note: "Lakeside hostels & sunsets" },
+      { id: 19, name: "Gokarna", type: "Beaches & Chill", days: "3 Days", cost: 7500, note: "Beach trek & laid-back vibes" },
+      { id: 16, name: "Bir Billing", type: "Mountains", days: "3 Days", cost: 6800, note: "Paragliding town & sunsets" },
+      { id: 24, name: "Mizoram (Aizawl)", type: "Culture & Offbeat", days: "5 Days", cost: 15500, note: "Cleanest hills & local food" },
+      { id: 5, name: "Vaishno Devi (Katra)", type: "Spiritual", days: "3 Days", cost: 6000, note: "Train + yatra + budget stay" },
+      { id: 20, name: "Pondicherry", type: "Beaches & Chill", days: "3 Days", cost: 7000, note: "White Town, cafes & Promenade" },
+      { id: 17, name: "Spiti Valley (Budget)", type: "Mountains", days: "7 Days", cost: 16500, note: "HRTC bus + homestays" },
+      { id: 29, name: "Hampi", type: "Culture & Offbeat", days: "3 Days", cost: 6200, note: "Ruins, boulders & hippy island" },
+      { id: 8, name: "Amritsar", type: "Spiritual", days: "2 Days", cost: 4000, note: "Golden Temple & Wagah Border" },
+      { id: 22, name: "Alleppey & Kochi", type: "Beaches & Chill", days: "4 Days", cost: 10000, note: "Backwaters & Fort Kochi" },
+      { id: 14, name: "Mussoorie", type: "Mountains", days: "2 Days", cost: 4500, note: "Landour walk & viewpoints" },
+      { id: 28, name: "Jaisalmer", type: "Culture & Offbeat", days: "3 Days", cost: 6500, note: "Fort, desert camp & stars" },
+      { id: 2, name: "Mathura & Vrindavan", type: "Spiritual", days: "2 Days", cost: 2500, note: "Temples, street food & ghats" },
+      { id: 13, name: "McLeod Ganj & Triund", type: "Mountains", days: "3 Days", cost: 6200, note: "Monasteries & ridge trek" },
+      { id: 30, name: "Darjeeling", type: "Mountains", days: "4 Days", cost: 9200, note: "Toy train, tea estates & views" },
+      { id: 7, name: "Ujjain & Omkareshwar", type: "Spiritual", days: "3 Days", cost: 5800, note: "Mahakal Lok & ghats" },
+      { id: 15, name: "Nainital", type: "Mountains", days: "3 Days", cost: 5800, note: "Lakes & Naina Peak" },
+      { id: 10, name: "Puri & Konark", type: "Spiritual", days: "3 Days", cost: 6500, note: "Jagannath Temple & beach" },
+      { id: 9, name: "Ayodhya", type: "Spiritual", days: "2 Days", cost: 4200, note: "Ram Mandir & Saryu Aarti" },
+      { id: 3, name: "Haridwar", type: "Spiritual", days: "2 Days", cost: 2600, note: "Har Ki Pauri & Chandi Devi" }
+    ];
+
+    let selectedExpenses = new Set([1, 2, 3, 10, 11, 17]);
+    let selectedTrips = new Set([12, 6, 21, 18]);
+    let expCat = "All";
+    let tripCat = "All";
+
+    const fmt = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+
+    function getExpenseTotals() {
+      const list = EXPENSES.filter(e => selectedExpenses.has(e.id));
+      const monthly = list.reduce((s, e) => s + e.price, 0);
+      return { list, monthly, yearly: monthly * 12 };
+    }
+
+    function getSelectedTrips() {
+      return TRIPS.filter(t => selectedTrips.has(t.id));
+    }
+
+    function updateGlobalKPIs() {
+      const { monthly, yearly } = getExpenseTotals();
+      const trips = getSelectedTrips();
+      const tripTotal = trips.reduce((s, t) => s + t.cost, 0);
+
+      document.getElementById("navYearly").textContent = `${fmt(yearly)} / year`;
+      document.getElementById("heroMonthly").textContent = fmt(monthly);
+      document.getElementById("heroYearly").textContent = fmt(yearly);
+      document.getElementById("heroLeaksCount").textContent = selectedExpenses.size;
+      document.getElementById("heroTripsCount").textContent = trips.length;
+
+      // Step 1 sidebar
+      document.getElementById("s1Count").textContent = selectedExpenses.size;
+      document.getElementById("s1Monthly").textContent = fmt(monthly);
+      document.getElementById("s1Yearly").textContent = fmt(yearly);
+
+      const quickTip = document.getElementById("quickTip");
+      if (yearly === 0) {
+        quickTip.textContent = "Tick a few expenses to see which budget trip they can fund.";
+      } else if (yearly < 3000) {
+        quickTip.textContent = `Even ${fmt(yearly)}/yr gets you close to a 2-day Mathura or Rishikesh weekend!`;
+      } else if (yearly < 10000) {
+        quickTip.textContent = `${fmt(yearly)}/yr can easily fund a 2–4 day Rishikesh, Jaipur, or Kasol trip!`;
+      } else {
+        quickTip.textContent = `${fmt(yearly)}/yr can fund multiple trips like Manali, Kedarnath, or Kerala!`;
+      }
+
+      // Step 2 sidebar
+      document.getElementById("s2Fund").textContent = fmt(yearly);
+      document.getElementById("s2TripCost").textContent = fmt(tripTotal);
+      const diff = yearly - tripTotal;
+      const gapEl = document.getElementById("s2Gap");
+      if (diff >= 0) {
+        gapEl.textContent = `+${fmt(diff)} extra`;
+        gapEl.style.color = "var(--teal)";
+      } else {
+        gapEl.textContent = `-${fmt(Math.abs(diff))} short`;
+        gapEl.style.color = "var(--primary)";
+      }
+
+      const tagsWrap = document.getElementById("selectedTripTags");
+      if (trips.length === 0) {
+        tagsWrap.innerHTML = `<span style="font-size:12px; color: var(--muted);">No trips selected yet.</span>`;
+      } else {
+        tagsWrap.innerHTML = trips.map(t => `<span class="mini-tag">${t.name} (${fmt(t.cost)})</span>`).join("");
+      }
+    }
+
+    function renderExpenses() {
+      const grid = document.getElementById("expenseGrid");
+      const items = expCat === "All" ? EXPENSES : EXPENSES.filter(e => e.cat === expCat);
+      grid.innerHTML = items.map(e => {
+        const sel = selectedExpenses.has(e.id);
+        return `
+          <div class="exp-card ${sel ? "selected" : ""}" data-id="${e.id}">
+            <div>
+              <div class="exp-top">
+                <span class="exp-cat">${e.cat}</span>
+                <span class="exp-check">✓</span>
+              </div>
+              <div class="exp-name" style="margin-top:8px;">${e.name}</div>
+              <div class="exp-note">${e.note}</div>
+            </div>
+            <div class="exp-price">
+              ${fmt(e.price)}<span>/ month (${fmt(e.price * 12)}/yr)</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".exp-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const id = Number(card.dataset.id);
+          if (selectedExpenses.has(id)) selectedExpenses.delete(id);
+          else selectedExpenses.add(id);
+          renderExpenses();
+          updateGlobalKPIs();
+        });
+      });
+    }
+
+    function renderTrips() {
+      const grid = document.getElementById("tripGrid");
+      const items = tripCat === "All" ? TRIPS : TRIPS.filter(t => t.type === tripCat);
+      grid.innerHTML = items.map(t => {
+        const sel = selectedTrips.has(t.id);
+        return `
+          <div class="trip-card ${sel ? "selected" : ""}" data-id="${t.id}">
+            <div class="trip-head">
+              <span class="trip-type">${t.type}</span>
+              <span class="exp-check trip-check">✓</span>
+            </div>
+            <div class="trip-name">${t.name}</div>
+            <div class="trip-meta">${t.days} • ${t.note}</div>
+            <div class="trip-cost">
+              <span>${fmt(t.cost)}</span>
+              <span style="font-size:11px; color: var(--muted); font-weight:500;">est. budget</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".trip-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const id = Number(card.dataset.id);
+          if (selectedTrips.has(id)) {
+            selectedTrips.delete(id);
+          } else {
+            if (selectedTrips.size >= 4) {
+              alert("You can pick up to 4 main trips. Unselect one to add another.");
+              return;
+            }
+            selectedTrips.add(id);
+          }
+          renderTrips();
+          updateGlobalKPIs();
+        });
+      });
+    }
+
+    function renderResults() {
+      const { list, yearly } = getExpenseTotals();
+      const trips = getSelectedTrips();
+      const totalCost = trips.reduce((s, t) => s + t.cost, 0);
+
+      let remaining = yearly;
+      let fundedCount = 0;
+
+      const matchesEl = document.getElementById("tripMatches");
+      if (trips.length === 0) {
+        matchesEl.innerHTML = `<p style="color: var(--muted); font-size:14px;">Go back to Step 2 and pick at least 1 trip.</p>`;
+      } else {
+        matchesEl.innerHTML = trips.map(t => {
+          const used = Math.min(remaining, t.cost);
+          const pct = Math.round((used / t.cost) * 100);
+          const isFunded = used >= t.cost;
+          if (isFunded) fundedCount++;
+          remaining = Math.max(0, remaining - used);
+          return `
+            <div class="trip-match">
+              <div class="trip-match-top">
+                <div>
+                  <strong style="font-size:15px;">${t.name}</strong>
+                  <span style="font-size:12px; color:var(--muted);"> • ${t.days} (${fmt(t.cost)})</span>
+                </div>
+                <span class="status-badge ${isFunded ? "status-funded" : "status-partial"}">
+                  ${isFunded ? "Fully Funded" : `${pct}% Funded`}
+                </span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:${pct}%"></div>
+              </div>
+              <div style="font-size:12px; color:var(--muted);">
+                Covered by your leaks: <strong style="color:var(--text);">${fmt(used)}</strong>
+                ${isFunded ? " — ready to book with saved money!" : ` — only ${fmt(t.cost - used)} left to save.`}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("resFund").textContent = fmt(yearly);
+      document.getElementById("resTarget").textContent = fmt(totalCost);
+      document.getElementById("resCovered").textContent = `${fundedCount} / ${trips.length}`;
+
+      const headline = document.getElementById("resHeadline");
+      if (trips.length > 0 && fundedCount === trips.length) {
+        headline.textContent = "All your trips are funded by your leaks!";
+      } else if (fundedCount > 0) {
+        headline.textContent = `Your leaks can already fund ${fundedCount} of your ${trips.length} trips!`;
+      } else {
+        headline.textContent = "Redirecting leaks brings your trips closer.";
+      }
+
+      const swapsEl = document.getElementById("swapSuggestions");
+      const topLeaks = [...list].sort((a, b) => b.price - a.price).slice(0, 5);
+      if (topLeaks.length === 0) {
+        swapsEl.innerHTML = `<p style="color: var(--muted); font-size:14px;">Select some expenses in Step 1 to get tailored swaps.</p>`;
+      } else {
+        swapsEl.innerHTML = topLeaks.map(e => `
+          <div class="swap-row">
+            <strong>${e.name} — ${fmt(e.price)}/mo (${fmt(e.price * 12)}/yr)</strong>
+            <p>${e.swap}</p>
+          </div>
+        `).join("");
+      }
+    }
+
+    function goToStep(stepId) {
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.step === stepId));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === stepId));
+      if (stepId === "step3") renderResults();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+      btn.addEventListener("click", () => goToStep(btn.dataset.step));
+    });
+    document.getElementById("goStep2").addEventListener("click", () => goToStep("step2"));
+    document.getElementById("backStep1").addEventListener("click", () => goToStep("step1"));
+    document.getElementById("goStep3").addEventListener("click", () => goToStep("step3"));
+    document.getElementById("restartBtn").addEventListener("click", () => goToStep("step1"));
+
+    document.getElementById("expenseFilters").querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("expenseFilters").querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        btn.classList.add("active");
+        expCat = btn.dataset.cat;
+        renderExpenses();
+      });
+    });
+
+    document.getElementById("tripFilters").querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("tripFilters").querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        btn.classList.add("active");
+        tripCat = btn.dataset.tcat;
+        renderTrips();
+      });
+    });
+
+    document.getElementById("clearExpensesBtn").addEventListener("click", () => {
+      selectedExpenses.clear();
+      renderExpenses();
+      updateGlobalKPIs();
+    });
+
+    document.getElementById("clearTripsBtn").addEventListener("click", () => {
+      selectedTrips.clear();
+      renderTrips();
+      updateGlobalKPIs();
+    });
+
+    document.getElementById("copyCaptionBtn").addEventListener("click", async () => {
+      const { yearly } = getExpenseTotals();
+      const names = getSelectedTrips().map(t => t.name).join(", ");
+      const msg = `My Leak2Trip Check: I'm leaking ${fmt(yearly)}/year on small monthly habits. That's enough to fund trips to: ${names || "my travel bucket list"}!`;
+      try {
+        await navigator.clipboard.writeText(msg);
+        document.getElementById("copyMsg").textContent = "Copied! Ready to paste on your Story/Reel.";
+      } catch {
+        document.getElementById("copyMsg").textContent = msg;
+      }
+    });
+
+    renderExpenses();
+    renderTrips();
+    updateGlobalKPIs();
+  </script>
+</body>
+</html>
